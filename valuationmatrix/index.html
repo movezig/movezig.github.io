@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Valuation Space</title>
+<meta name="description" content="3D bubble chart of S&amp;P 500 valuations: forward P/E, margins and growth, updated each weekday.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Layout: one-screen instrument. Control rail on the left, 3D stage fills the rest, selection card floats over the stage. Phone: stage on top, rail below. */
+:root{
+  --bg:#05070A; --panel:#0B0F14; --panel-2:#111720; --fg:#E6F1F7; --muted:#8A99A8; --line:#1C2530;
+  --grid:#16202B; --grid-strong:#2F4152; --accent:#00D1FF; --accent-fg:#05070A; --warn:#FF8A00; --zero:#00D1FF;
+  --stage:#05070A;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:6px; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#E9EDF1; --panel:#FFFFFF; --panel-2:#F2F5F8; --fg:#0B1218; --muted:#52606D; --line:#D3DAE1;
+  --grid:#CBD3DB; --grid-strong:#8795A3; --accent:#0088B3; --accent-fg:#FFFFFF; --warn:#C25E00; --zero:#0088B3;
+  --stage:#F4F7FA; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#E9EDF1; --panel:#FFFFFF; --panel-2:#F2F5F8; --fg:#0B1218; --muted:#52606D; --line:#D3DAE1;
+  --grid:#CBD3DB; --grid-strong:#8795A3; --accent:#0088B3; --accent-fg:#FFFFFF; --warn:#C25E00; --zero:#0088B3;
+  --stage:#F4F7FA; color-scheme:light}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:13px;line-height:1.45}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-columns:340px minmax(0,1fr)}
+.rail{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;
+  padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;gap:20px;min-width:0}
+.brand h1{font-family:var(--f-display);font-stretch:80%;font-weight:750;font-size:26px;letter-spacing:.005em;margin:0;line-height:1.05;text-wrap:balance}
+.brand .meta{margin-top:6px;color:var(--muted);font-size:12px;font-family:var(--f-mono)}
+.brand .meta b{color:var(--fg);font-weight:500}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h2{margin:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:7px 9px;min-width:0}
+.field:focus{border-color:var(--accent);outline:none}
+input.field{width:100%}
+.btn{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;cursor:pointer;min-height:32px}
+.btn:hover{border-color:var(--grid-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);padding:4px 6px;min-height:28px}
+.btn.ghost:hover{color:var(--fg)}
+.axis{display:grid;grid-template-columns:18px minmax(0,1fr) 64px 64px;gap:6px;align-items:center}
+.axis select{width:100%;padding:5px 6px;font-size:12px}
+.axis input.lim{color:var(--accent);border-color:var(--accent);font-weight:600}
+.axis .note{font-family:var(--f-mono);font-size:10.5px;margin-top:-2px}
+.axis .note b{font-weight:500;color:var(--accent)}
+.card tr.on td:first-child b{font-family:var(--f-mono);color:var(--accent);margin-right:6px;font-weight:500}
+.card tr.on td{color:var(--fg)}
+.card tr.off td{color:var(--muted)}
+.axis .k{font-family:var(--f-mono);font-weight:500;color:var(--accent)}
+.axis .lbl{font-size:12px;min-width:0}
+.axis input{width:100%;text-align:right;font-family:var(--f-mono);font-size:12px;padding:5px 6px;font-variant-numeric:tabular-nums}
+.axis .note{grid-column:2 / -1;color:var(--muted);font-size:11px;margin-top:-4px}
+.size-key{display:flex;align-items:flex-end;gap:10px;color:var(--muted);font-family:var(--f-mono);font-size:11px}
+.size-key i{display:block;border-radius:50%;border:1.5px solid var(--grid-strong)}
+.size-key span{display:flex;flex-direction:column;align-items:center;gap:3px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:1fr 1.4fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{background:var(--panel-2);border:0;border-right:1px solid var(--line);padding:7px 4px;cursor:pointer;font-size:12px;min-height:34px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.sectors{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sector{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:var(--r);border:1px solid transparent;background:none;cursor:pointer;text-align:left;font-size:12px;min-height:30px;min-width:0}
+.sector:hover{background:var(--panel-2)}
+.sector .sw{width:10px;height:10px;border-radius:50%;flex:none}
+.sector .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sector .ct{font-family:var(--f-mono);color:var(--muted);font-size:11px}
+.sector[aria-pressed="false"]{opacity:.38}
+.sector[aria-pressed="false"] .sw{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--grid-strong)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 10px;font-family:var(--f-mono);font-size:12px;background:var(--panel-2)}
+.chip button{border:none;background:none;cursor:pointer;color:var(--muted);width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.chip button:hover{color:var(--fg);background:var(--line)}
+.chip .go{padding:0;width:auto;height:auto;border-radius:0;color:var(--fg);font:inherit}
+.hint{color:var(--muted);font-size:11.5px;margin:0}
+.stage{position:relative;min-width:0;background:var(--stage);overflow:hidden}
+#gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl.dragging{cursor:grabbing}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tick{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-mono);font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.axt{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-display);font-stretch:85%;font-weight:650;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg);white-space:nowrap}
+.axt em{font-style:normal;color:var(--accent);margin-right:5px}
+.tag{position:absolute;transform:translate(-50%,-100%);font-family:var(--f-mono);font-size:11px;font-weight:500;padding:1px 6px;border-radius:3px;background:var(--panel);color:var(--fg);border:1px solid var(--line);white-space:nowrap}
+.tag.sel{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 9px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:240px}
+.tip b{font-family:var(--f-mono)}
+.tip span{color:var(--muted);display:block}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px;pointer-events:none}
+.overlay .box{max-width:420px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.overlay h3{font-family:var(--f-display);font-stretch:85%;font-size:20px;margin:0 0 6px}
+.overlay p{margin:0;color:var(--muted)}
+.hud{position:absolute;left:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap}
+.hud .btn{background:var(--panel);font-size:12px}
+.card{position:absolute;top:14px;right:max(14px,env(safe-area-inset-right,0px));width:340px;max-height:calc(100% - 28px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:16px}
+.card .hd{display:flex;align-items:flex-start;gap:10px}
+.card .tk{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:30px;line-height:1}
+.card .nm{color:var(--muted);font-size:12px;margin-top:4px}
+.card .sector-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;margin-top:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.card .sector-pill i{width:8px;height:8px;border-radius:50%}
+.card .close{margin-left:auto}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kv div{background:var(--panel-2);border-radius:var(--r);padding:8px 10px}
+.kv small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.kv b{font-family:var(--f-mono);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+table.m{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+table.m th{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:0 0 6px;border-bottom:1px solid var(--line)}
+table.m th:first-child,table.m td:first-child{text-align:left}
+table.m td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);font-size:12.5px}
+table.m td:first-child{font-family:var(--f-body)}
+.pct{display:inline-block;min-width:38px}
+.bar{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.flag{color:var(--warn);font-size:11.5px;margin:10px 0 0}
+.cmp-wrap{overflow-x:auto;margin-top:6px}
+.cmp td,.cmp th{padding-left:10px}
+.cmp tr.active td{color:var(--accent)}
+.cmp button{background:none;border:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.foot{margin-top:auto;color:var(--muted);font-size:11px}
+.foot a{color:var(--muted)}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto;min-height:100%}
+  .stage{order:-1;height:58vh}
+  .rail{border-right:none;border-top:1px solid var(--line);overflow:visible;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .card{position:static;width:auto;max-height:none;box-shadow:none;margin:0}
+  .card-slot{display:block}
+}
+@media (min-width:761px){.card-slot{display:contents}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="rail" aria-label="Controls">
+    <div class="brand">
+      <h1>Valuation Space</h1>
+      <div class="meta" id="meta">Loading snapshot…</div>
+    </div>
+
+    <div class="card-slot" id="cardSlotMobile"></div>
+
+    <section class="sec">
+      <h2><label for="search">Find a ticker</label></h2>
+      <input class="field" id="search" list="tickers" placeholder="e.g. NVDA, then Enter" autocomplete="off" spellcheck="false">
+      <datalist id="tickers"></datalist>
+    </section>
+
+    <section class="sec" aria-labelledby="unh">
+      <h2 id="unh">Universe</h2>
+      <div class="seg" role="group" aria-labelledby="unh">
+        <button type="button" data-u="sp">S&amp;P 500</button><button type="button" data-u="x">Top 100 ex-S&amp;P</button><button type="button" data-u="all">Both</button>
+      </div>
+      <p class="hint">Top 100 ex-S&amp;P: highest 3-month average dollar volume outside the S&amp;P 500, worldwide; ADRs used where they exist. Percentiles and medians rank within the universe shown.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="axh">
+      <h2 id="axh">Axes · metric and visible range</h2>
+      <div class="axis"><span class="k">X</span><select class="field" id="x-m" aria-label="X axis metric"></select><input class="field" id="x-lo" type="number" step="any" aria-label="X axis minimum"><input class="field" id="x-hi" type="number" step="any" aria-label="X axis maximum"><div class="note" id="x-note"></div></div>
+      <div class="axis"><span class="k">Y</span><select class="field" id="y-m" aria-label="Y axis metric"></select><input class="field" id="y-lo" type="number" step="any" aria-label="Y axis minimum"><input class="field" id="y-hi" type="number" step="any" aria-label="Y axis maximum"><div class="note" id="y-note"></div></div>
+      <div class="axis"><span class="k">Z</span><select class="field" id="z-m" aria-label="Z axis metric"></select><input class="field" id="z-lo" type="number" step="any" aria-label="Z axis minimum"><input class="field" id="z-hi" type="number" step="any" aria-label="Z axis maximum"><div class="note" id="z-note"></div></div>
+      <div class="row"><button class="btn" id="resetRanges" type="button">Reset to 2nd–98th pctile</button></div>
+      <p class="hint">Names outside any axis range are hidden. Widen a range to bring them back.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="szh">
+      <h2 id="szh"><label for="s-m">Bubble size</label></h2>
+      <select class="field" id="s-m"></select>
+      <div class="size-key" id="sizeKey" aria-hidden="true"></div>
+      <p class="hint" id="sizeHint"></p>
+      <label for="topN" class="row" style="justify-content:space-between"><span>Show largest by market cap</span><b id="topNv" style="font-family:var(--f-mono);font-weight:500">500</b></label>
+      <input type="range" id="topN" min="10" max="520" step="10" value="520">
+      <label for="minCap" class="row" style="justify-content:space-between"><span>Market cap floor</span></label>
+      <select class="field" id="minCap">
+        <option value="0">Any size</option>
+        <option value="10e9">Above $10B</option>
+        <option value="50e9">Above $50B</option>
+        <option value="200e9">Above $200B</option>
+        <option value="1e12">Above $1T</option>
+      </select>
+    </section>
+
+    <section class="sec" aria-labelledby="sch">
+      <div class="row" style="justify-content:space-between"><h2 id="sch">Sectors</h2><span class="row" style="gap:2px"><button class="btn ghost" id="secAll" type="button">All</button><button class="btn ghost" id="secNone" type="button">None</button></span></div>
+      <div class="sectors" id="sectors"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="wlh">
+      <h2 id="wlh">Watchlist</h2>
+      <div class="chips" id="watch"></div>
+      <form class="row" id="watchForm" style="flex-wrap:nowrap">
+        <input class="field" id="watchIn" placeholder="Add ticker" autocomplete="off" spellcheck="false" aria-label="Add ticker to watchlist">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <p class="hint" id="watchHint">Watchlist names get a floating label. Saved in this browser only.</p>
+    </section>
+
+    <p class="foot">Data: Yahoo Finance, refreshed each weekday morning. May be delayed or incomplete. Not investment advice. <a href="https://benphillips.xyz/">benphillips.xyz</a></p>
+  </aside>
+
+  <main class="stage" id="stage">
+    <canvas id="gl" aria-label="3D bubble chart of S&amp;P 500 valuations. Drag to rotate, scroll to zoom, click a bubble to select it, shift-click to compare."></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="overlay" id="overlay"><div class="box"><h3 id="ovT">Loading snapshot</h3><p id="ovP">Fetching the latest daily data…</p></div></div>
+    <div class="hud">
+      <button class="btn" id="viewIso" type="button">Iso view</button>
+      <button class="btn" id="viewXY" type="button">P/E × Margin</button>
+      <button class="btn" id="viewXZ" type="button">P/E × Growth</button>
+      <button class="btn" id="viewZY" type="button">Growth × Margin</button>
+    </div>
+    <div class="card-slot" id="cardSlotDesk"><div class="card" id="card" hidden></div></div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const SECTORS_DARK = {
+  "Information Technology":"#4FA3C7","Communication Services":"#9A7FC4","Consumer Discretionary":"#C98F4E",
+  "Consumer Staples":"#C2AE5C","Health Care":"#5FAF92","Financials":"#C46A84","Industrials":"#8593A3",
+  "Energy":"#C2654F","Materials":"#8FAE5A","Utilities":"#6283C4","Real Estate":"#A88466","Other":"#6F7A86"
+};
+const SECTORS_LIGHT = {
+  "Information Technology":"#3E86A8","Communication Services":"#7D62A8","Consumer Discretionary":"#B0763A",
+  "Consumer Staples":"#A38F3E","Health Care":"#4A9278","Financials":"#A8566E","Industrials":"#6C7A8A",
+  "Energy":"#A8503C","Materials":"#728F42","Utilities":"#4D6CA8","Real Estate":"#8C6B4F","Other":"#6F7A8A"
+};
+const sectorColor = s => { const m = theme.dark===false ? SECTORS_LIGHT : SECTORS_DARK; return m[s] || m.Other; };
+const num = (v,d=1) => Math.abs(v)>=100 ? v.toFixed(0) : v.toFixed(d);
+const fX = v => v==null?'—':num(v)+'×', fX2 = v => v==null?'—':v.toFixed(2)+'×';
+const fP = v => v==null?'—':num(v)+'%', fPs = v => v==null?'—':(v>0?'+':'')+num(v)+'%';
+const METRICS = {
+  fpe:{key:'fpe', label:'Forward P/E', short:'Fwd P/E', fmt:fX},
+  tpe:{key:'tpe', label:'Trailing P/E', short:'TTM P/E', fmt:fX},
+  peg:{key:'peg', label:'PEG ratio', short:'PEG', fmt:fX2},
+  ps:{key:'ps', label:'Price / Sales', short:'P/S', fmt:fX},
+  pb:{key:'pb', label:'Price / Book', short:'P/B', fmt:fX},
+  eveb:{key:'eveb', label:'EV / EBITDA', short:'EV/EBITDA', fmt:fX},
+  nm:{key:'nm', label:'Net margin', short:'Net mgn', fmt:fP},
+  om:{key:'om', label:'Operating margin', short:'Op mgn', fmt:fP},
+  gm:{key:'gm', label:'Gross margin', short:'Gross mgn', fmt:fP},
+  roe:{key:'roe', label:'Return on equity', short:'ROE', fmt:fP},
+  rg:{key:'rg', label:'Revenue growth y/y', short:'Rev gr.', fmt:fPs},
+  eg:{key:'eg', label:'EPS growth y/y (TTM)', short:'EPS gr.', fmt:fPs},
+  dy:{key:'dy', label:'Dividend yield', short:'Div yld', fmt:v=>v==null?'—':v.toFixed(2)+'%'},
+  de:{key:'de', label:'Debt / Equity', short:'D/E', fmt:fX},
+  mc:{key:'mc', label:'Market cap', short:'Mkt cap', fmt:v=>fmtCap(v)}
+};
+const AX = {x:METRICS.fpe, y:METRICS.nm, z:METRICS.eg, s:METRICS.mc};
+try{ const saved = JSON.parse(localStorage.getItem('vs-axes')||'null'); if(saved) for(const a of ['x','y','z','s']) if(METRICS[saved[a]]) AX[a] = METRICS[saved[a]]; }catch(e){}
+const H = 50; // half-size of the cube in world units
+const fmtCap = v => v==null?'—': v>=1e12?'$'+(v/1e12).toFixed(2)+'T': v>=1e9?'$'+(v/1e9).toFixed(v>=1e11?0:1)+'B':'$'+(v/1e6).toFixed(0)+'M';
+const fmtPx = (v,cur) => { if(v==null) return '—'; if(!cur||cur==='USD') return '$'+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:cur==='GBp'?'GBP':cur}).format(cur==='GBp'?v/100:v); }catch(e){ return v+' '+cur; } };
+
+const inUni = r => S.uni==='all' || (S.uni==='x' ? r.u==='x' : r.u!=='x');
+const uRows = () => S.rows.filter(inUni);
+const S = {
+  rows:[], byT:new Map(), asOf:null, failed:[], watch:[], hidden:new Set(),
+  topN:Infinity, minCap:0, ranges:{x:[0,1],y:[0,1],z:[0,1]}, def:{}, ext:{}, sel:[], primary:null,
+  loaded:false, uni:(()=>{ try{ return localStorage.getItem('vs-uni')||'sp'; }catch(e){ return 'sp'; } })()
+};
+
+/* ---------- three.js scene ---------- */
+const canvas = $('gl'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 1, 2000);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 25; controls.maxDistance = 420;
+scene.add(new THREE.AmbientLight(0xffffff, .62));
+const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(80,140,100); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, .25); fill.position.set(-90,-40,-60); scene.add(fill);
+const sphereGeo = new THREE.SphereGeometry(1, 28, 20);
+const gridGroup = new THREE.Group(); scene.add(gridGroup);
+const bubbleGroup = new THREE.Group(); scene.add(bubbleGroup);
+const meshes = new Map();
+
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let theme = {};
+function readTheme(){
+  theme = {bg:css('--stage'), grid:css('--grid'), gridS:css('--grid-strong'), fg:css('--fg'), accent:css('--zero'), panel:css('--panel')};
+  const bgc = new THREE.Color(theme.bg); theme.dark = (bgc.r*.299 + bgc.g*.587 + bgc.b*.114) < .5;
+  scene.background = bgc;
+  for(const [t,m] of meshes){ m.material.color.set(sectorColor(S.byT.get(t).s)); }
+  buildGrid(); refreshMaterials();
+  if(S.loaded){ renderSectors(); renderCard(); }
+}
+
+function setView(kind, animate=true){
+  const d = 210;
+  const views = {
+    iso:[d*.62, d*.42, d*.72], xy:[0,0,d], xz:[0,d,0.01], zy:[d,0,0]
+  };
+  const p = views[kind] || views.iso;
+  flyTo(new THREE.Vector3(0,0,0), new THREE.Vector3(...p), animate);
+}
+let flight = null;
+function flyTo(target, camPos, animate=true){
+  if(!animate || matchMedia('(prefers-reduced-motion: reduce)').matches){
+    controls.target.copy(target); camera.position.copy(camPos); controls.update(); return;
+  }
+  flight = {t0:performance.now(), dur:700, fromT:controls.target.clone(), toT:target.clone(), fromP:camera.position.clone(), toP:camPos.clone()};
+}
+
+/* ---------- scales ---------- */
+function niceStep(span, n=5){
+  const raw = span/n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw/p;
+  return (m<1.5?1:m<3?2:m<7?5:10)*p;
+}
+function quantile(sorted, q){
+  if(!sorted.length) return 0;
+  const i = (sorted.length-1)*q, lo = Math.floor(i), hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi]-sorted[lo])*(i-lo);
+}
+function computeDefaults(){
+  for(const a of ['x','y','z']){
+    const k = AX[a].key;
+    const v = uRows().map(r=>r[k]).filter(x=>x!=null).sort((a,b)=>a-b);
+    let lo = quantile(v,.02), hi = quantile(v,.98);
+    if(!(hi>lo)){ lo = (v[0]??0)-1; hi = (v[v.length-1]??1)+1; }
+    const st = niceStep(hi-lo);
+    S.ext[a] = v.length ? [v[0], v[v.length-1]] : [0,1];
+    S.def[a] = [Math.max(S.ext[a][0], Math.floor(lo/st)*st), Math.min(S.ext[a][1], Math.ceil(hi/st)*st)];
+  }
+}
+function toWorld(a, v){
+  const [lo,hi] = S.ranges[a];
+  const c = Math.min(hi, Math.max(lo, v));
+  const w = -H + (c-lo)/(hi-lo)*2*H;
+  return a === 'z' ? -w : w;
+}
+function ticksFor(a){
+  const [lo,hi] = S.ranges[a], st = niceStep(hi-lo), out = [];
+  for(let v = Math.ceil(lo/st)*st; v <= hi + st*1e-6; v += st) out.push(+v.toFixed(10));
+  return out;
+}
+
+/* ---------- grid & axes ---------- */
+function lineMat(color, opacity=1){ return new THREE.LineBasicMaterial({color:new THREE.Color(color), transparent:opacity<1, opacity}); }
+function segs(points, mat){
+  const g = new THREE.BufferGeometry().setFromPoints(points);
+  return new THREE.LineSegments(g, mat);
+}
+function buildGrid(){
+  gridGroup.children.forEach(c=>{c.geometry.dispose(); c.material.dispose();});
+  gridGroup.clear();
+  if(!S.loaded) return;
+  const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+  const gp = [], zp = [];
+  const tx = ticksFor('x').map(v=>toWorld('x',v)), ty = ticksFor('y').map(v=>toWorld('y',v)), tz = ticksFor('z').map(v=>toWorld('z',v));
+  // floor (y=-H): lines of constant x and z
+  tx.forEach(x=>gp.push(V(x,-H,-H),V(x,-H,H))); tz.forEach(z=>gp.push(V(-H,-H,z),V(H,-H,z)));
+  // back wall (z=-H): constant x and y
+  tx.forEach(x=>gp.push(V(x,-H,-H),V(x,H,-H))); ty.forEach(y=>gp.push(V(-H,y,-H),V(H,y,-H)));
+  // left wall (x=-H): constant y and z
+  ty.forEach(y=>gp.push(V(-H,y,-H),V(-H,y,H))); tz.forEach(z=>gp.push(V(-H,-H,z),V(-H,H,z)));
+  gridGroup.add(segs(gp, lineMat(theme.grid)));
+  // cube edges
+  const e = [[-H,-H,-H],[H,-H,-H],[H,-H,-H],[H,-H,H],[H,-H,H],[-H,-H,H],[-H,-H,H],[-H,-H,-H],
+    [-H,H,-H],[H,H,-H],[-H,H,-H],[-H,H,H],[-H,-H,-H],[-H,H,-H],[H,-H,-H],[H,H,-H],[-H,-H,H],[-H,H,H]].map(p=>V(...p));
+  gridGroup.add(segs(e, lineMat(theme.gridS)));
+  // zero planes traced on the walls: margin 0, growth 0, P/E 0
+  const inR = a => S.ranges[a][0] < 0 && S.ranges[a][1] > 0;
+  if(inR('y')){ const y = toWorld('y',0); zp.push(V(-H,y,-H),V(H,y,-H), V(-H,y,-H),V(-H,y,H)); }
+  if(inR('z')){ const z = toWorld('z',0); zp.push(V(-H,-H,z),V(H,-H,z), V(-H,-H,z),V(-H,H,z)); }
+  if(inR('x')){ const x = toWorld('x',0); zp.push(V(x,-H,-H),V(x,-H,H), V(x,-H,-H),V(x,H,-H)); }
+  if(zp.length) gridGroup.add(segs(zp, lineMat(theme.accent,.75)));
+  buildTickLabels();
+}
+
+/* ---------- HTML labels projected from 3D ---------- */
+const labelsEl = $('labels');
+let tickEls = [];   // {el, pos}
+function buildTickLabels(){
+  tickEls.forEach(t=>t.el.remove()); tickEls = [];
+  const add = (cls, html, pos) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; labelsEl.appendChild(el); tickEls.push({el,pos}); };
+  const o = 7;
+  ticksFor('x').forEach(v=>add('tick', AX.x.fmt(v), new THREE.Vector3(toWorld('x',v), -H-o*.6, H+o)));
+  ticksFor('y').forEach(v=>add('tick', AX.y.fmt(v), new THREE.Vector3(-H-o, toWorld('y',v), H+o*.6)));
+  ticksFor('z').forEach(v=>add('tick', AX.z.fmt(v), new THREE.Vector3(H+o, -H-o*.6, toWorld('z',v))));
+  add('axt', '<em>X</em>'+AX.x.label, new THREE.Vector3(0, -H-o*2.6, H+o*2.4));
+  add('axt', '<em>Y</em>'+AX.y.label, new THREE.Vector3(-H-o*2.6, H+o*1.2, H+o));
+  add('axt', '<em>Z</em>'+AX.z.label, new THREE.Vector3(H+o*2.6, -H-o*2.6, 0));
+}
+const tagEls = new Map(); // ticker -> el
+function syncTags(){
+  const want = new Set([...S.watch.filter(t=>S.byT.has(t)), ...S.sel]);
+  for(const [t,el] of tagEls){ if(!want.has(t)){ el.remove(); tagEls.delete(t);} }
+  for(const t of want){
+    let el = tagEls.get(t);
+    if(!el){ el = document.createElement('div'); el.className='tag'; el.textContent=t; labelsEl.appendChild(el); tagEls.set(t,el); }
+    el.classList.toggle('sel', S.sel.includes(t));
+  }
+}
+const _v = new THREE.Vector3();
+function project(pos, el, dy=0){
+  _v.copy(pos).project(camera);
+  if(_v.z > 1){ el.style.visibility='hidden'; return; }
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  el.style.visibility='visible';
+  el.style.left = ((_v.x+1)/2*w)+'px'; el.style.top = ((1-_v.y)/2*h + dy)+'px';
+}
+function updateLabels(){
+  for(const t of tickEls) project(t.pos, t.el);
+  for(const [t,el] of tagEls){
+    const m = meshes.get(t);
+    if(!m || !m.visible){ el.style.visibility='hidden'; continue; }
+    _v.copy(m.position); _v.y += m.scale.x + .8;
+    project(_v, el, -2);
+  }
+}
+
+/* ---------- bubbles ---------- */
+let maxCap = 1, SZ = {lo:0, hi:1};
+function computeSize(){
+  const k = AX.s.key, v = uRows().map(r=>r[k]).filter(x=>x!=null).sort((a,b)=>a-b);
+  if(k==='mc'){ SZ = {lo:0, hi:Math.max(1, v[v.length-1]||1)}; return; }
+  let lo = quantile(v,.02), hi = quantile(v,.98); if(!(hi>lo)){ lo = v[0]??0; hi = (v[v.length-1]??1) + 1e-9; }
+  SZ = {lo, hi};
+}
+function radiusFor(v){ const n = Math.min(1, Math.max(0, ((v??SZ.lo)-SZ.lo)/(SZ.hi-SZ.lo))); return .7 + 5.6*Math.sqrt(n); }
+function buildBubbles(){
+  for(const m of meshes.values()){ m.material.dispose(); m.children.forEach(c=>c.material.dispose()); }
+  bubbleGroup.clear(); meshes.clear();
+  maxCap = Math.max(1, ...S.rows.map(r=>r.mc||0));
+  for(const r of S.rows){
+    const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(sectorColor(r.s)), transparent:true, opacity:.85});
+    const m = new THREE.Mesh(sphereGeo, mat);
+    const ring = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({color:new THREE.Color(theme.fg), side:THREE.BackSide, transparent:true, opacity:.9}));
+    ring.scale.setScalar(1.22); ring.visible = false; m.add(ring);
+    m.userData = {t:r.t, ring};
+    bubbleGroup.add(m); meshes.set(r.t, m);
+  }
+  renderSizeKey();
+}
+function visibleSet(){
+  const ranked = uRows().filter(r=>r.mc!=null).sort((a,b)=>b.mc-a.mc);
+  const top = new Set(ranked.slice(0, S.topN).map(r=>r.t));
+  const vis = new Set(); let missing = 0, outside = 0;
+  for(const r of uRows()){
+    if(S.hidden.has(r.s) || !top.has(r.t) || (r.mc||0) < S.minCap) continue;
+    if(r[AX.x.key]==null || r[AX.y.key]==null || r[AX.z.key]==null || r[AX.s.key]==null){ missing++; continue; }
+    if(outOfRange(r).length){ outside++; continue; }
+    vis.add(r.t);
+  }
+  return {vis, missing, outside};
+}
+function outOfRange(r){
+  return ['x','y','z'].filter(a=>{ const v = r[AX[a].key], [lo,hi] = S.ranges[a]; return v!=null && (v<lo || v>hi); });
+}
+let lastVis = {vis:new Set(), missing:0, outside:0};
+function layout(){
+  lastVis = visibleSet(); computeSize(); renderSizeKey();
+  for(const r of S.rows){
+    const m = meshes.get(r.t); if(!m) continue;
+    const on = lastVis.vis.has(r.t);
+    m.visible = on; if(!on) continue;
+    m.position.set(toWorld('x',r[AX.x.key]), toWorld('y',r[AX.y.key]), toWorld('z',r[AX.z.key]));
+    m.scale.setScalar(radiusFor(r[AX.s.key]));
+  }
+  refreshMaterials(); syncTags(); renderMeta();
+}
+function refreshMaterials(){
+  if(!meshes.size) return;
+  const focusSector = S.primary ? S.byT.get(S.primary)?.s : null;
+  const multi = S.sel.length > 1;
+  for(const [t,m] of meshes){
+    const r = S.byT.get(t), isSel = S.sel.includes(t);
+    let op = .85;
+    if(multi) op = isSel ? .95 : .12;
+    else if(focusSector) op = (r.s===focusSector) ? .92 : .1;
+    m.material.opacity = op; m.material.depthWrite = op > .5;
+    const ring = m.userData.ring;
+    ring.visible = isSel;
+    ring.material.color.set(isSel ? theme.fg : theme.gridS);
+    ring.material.opacity = isSel ? .95 : Math.min(op, .7);
+    ring.scale.setScalar(isSel ? 1.3 : 1.18);
+  }
+}
+function renderSizeKey(){
+  const px = r => Math.max(6, r*5.2);
+  let vals;
+  if(AX.s.key==='mc'){ vals = [3e12, 5e11, 5e10].filter(c=>c<=SZ.hi*1.05); if(!vals.length) vals = [SZ.hi]; }
+  else vals = [SZ.hi, (SZ.lo+SZ.hi)/2, SZ.lo];
+  $('sizeKey').innerHTML = vals.map(c=>{ const d = px(radiusFor(c))*2/3; return `<span><i style="width:${d}px;height:${d}px"></i>${AX.s.fmt(c)}</span>`; }).join('');
+  $('sizeHint').textContent = AX.s.key==='mc' ? 'Bubble area grows with market cap.' : `Area scales from the 2nd to 98th percentile (${AX.s.fmt(SZ.lo)} to ${AX.s.fmt(SZ.hi)}); values beyond are capped. Lowest values get the smallest bubbles.`;
+}
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev){
+  const rect = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX-rect.left)/rect.width)*2-1, -((ev.clientY-rect.top)/rect.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([...meshes.values()].filter(m=>m.visible && m.material.opacity>.3), false);
+  return hits.length ? hits[0].object.userData.t : null;
+}
+let down = null;
+canvas.addEventListener('pointerdown', e=>{ down = {x:e.clientX, y:e.clientY}; canvas.classList.add('dragging'); });
+window.addEventListener('pointerup', e=>{
+  canvas.classList.remove('dragging');
+  if(!down) return;
+  const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y); down = null;
+  if(moved > 5 || e.target !== canvas) return;
+  const t = pick(e);
+  if(e.shiftKey && t){ toggleSel(t); }
+  else select(t);
+});
+const tip = $('tip'); let hoverQ = null;
+canvas.addEventListener('pointermove', e=>{
+  if(down || e.pointerType==='touch'){ tip.hidden = true; return; }
+  hoverQ = e;
+});
+canvas.addEventListener('pointerleave', ()=>{ hoverQ = null; tip.hidden = true; });
+function doHover(){
+  if(!hoverQ) return;
+  const e = hoverQ; hoverQ = null;
+  const t = pick(e);
+  if(!t){ tip.hidden = true; canvas.style.cursor=''; return; }
+  canvas.style.cursor='pointer';
+  const r = S.byT.get(t), rect = stage.getBoundingClientRect();
+  tip.innerHTML = `<b>${t}</b> ${esc(r.n)}<span>${['x','y','z','s'].map(a=>AX[a].short+' '+AX[a].fmt(r[AX[a].key])).filter((x,i,arr)=>arr.indexOf(x)===i).join(' · ')}</span>`;
+  tip.hidden = false;
+  const x = Math.min(e.clientX-rect.left+14, rect.width-250);
+  tip.style.left = x+'px'; tip.style.top = (e.clientY-rect.top+14)+'px';
+}
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- selection ---------- */
+function select(t, fly=false){
+  S.sel = t ? [t] : []; S.primary = t;
+  refreshMaterials(); syncTags(); renderCard();
+  if(t && fly) flyToTicker(t);
+}
+function toggleSel(t){
+  if(S.sel.includes(t)) S.sel = S.sel.filter(x=>x!==t); else S.sel = [...S.sel, t];
+  S.primary = S.sel.includes(t) ? t : (S.sel.includes(S.primary) ? S.primary : (S.sel[S.sel.length-1] || null));
+  refreshMaterials(); syncTags(); renderCard();
+}
+function flyToTicker(t){
+  const m = meshes.get(t); if(!m || !m.visible) return;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  flyTo(m.position.clone(), m.position.clone().add(dir.multiplyScalar(70)));
+}
+function median(a){ const s = a.filter(v=>v!=null).sort((x,y)=>x-y); return s.length ? quantile(s,.5) : null; }
+function pctRank(k, v){
+  const s = uRows().map(r=>r[k]).filter(x=>x!=null);
+  if(v==null || !s.length) return null;
+  return Math.round(s.filter(x=>x<v).length / s.length * 100);
+}
+function renderCard(){
+  const card = $('card');
+  if(!S.sel.length){ card.hidden = true; card.innerHTML=''; return; }
+  const r = S.byT.get(S.primary || S.sel[0]); if(!r){ card.hidden = true; return; }
+  const peers = uRows().filter(x=>x.s===r.s);
+  const axisOf = k => ['x','y','z','s'].find(a=>AX[a].key===k);
+  const rows = Object.values(METRICS).sort((m1,m2)=>(axisOf(m1.key)?0:1)-(axisOf(m2.key)?0:1) || ('xyzs'.indexOf(axisOf(m1.key)||'q')) - ('xyzs'.indexOf(axisOf(m2.key)||'q'))).map(M=>{
+    const k = M.key, v = r[k], pr = pctRank(k,v), a = axisOf(k);
+    const out = a && a!=='s' && v!=null && (v<S.ranges[a][0] || v>S.ranges[a][1]);
+    return `<tr class="${a?'on':'off'}"><td>${a?`<b>${a.toUpperCase()}</b>`:''}${M.label}${out?' <span style="color:var(--warn)" title="Outside the visible range">●</span>':''}</td>
+      <td>${M.fmt(v)}</td><td>${M.fmt(median(peers.map(p=>p[k])))}</td>
+      <td><span class="pct">${pr==null?'—':pr+'th'}</span>${pr==null?'':`<span class="bar"><i style="width:${pr}%"></i></span>`}</td></tr>`;
+  }).join('');
+  const notes = [];
+  const outside = outOfRange(r);
+  if(outside.length) notes.push(`Hidden from the chart: outside the ${outside.map(a=>a.toUpperCase()).join('/')} range. Widen it to show this name.`);
+  const miss = ['x','y','z','s'].filter(a=>r[AX[a].key]==null);
+  if(miss.length) notes.push(`No ${miss.map(a=>AX[a].label).join(' / ')} from Yahoo, so this name is not plotted on the current axes.`);
+  if(r.egq && axisOf('eg')) notes.push('EPS growth is latest-quarter y/y; Yahoo had no TTM EPS history for this name.');
+  if(r.fpe!=null && r.fpe<0 && axisOf('fpe')) notes.push('Negative forward P/E: consensus expects a loss.');
+  let cmp = '';
+  if(S.sel.length > 1){
+    cmp = `<h2 style="margin:16px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Comparing ${S.sel.length}</h2>
+    <div class="cmp-wrap"><table class="m cmp"><thead><tr><th>Ticker</th>${['x','y','z'].map(a=>`<th>${AX[a].short}</th>`).join('')}<th>${AX.s.short}</th></tr></thead><tbody>
+    ${S.sel.map(t=>{ const q = S.byT.get(t); return `<tr class="${t===r.t?'active':''}"><td><button type="button" data-focus="${t}">${t}</button></td>${['x','y','z'].map(a=>`<td>${AX[a].fmt(q[AX[a].key])}</td>`).join('')}<td>${AX.s.fmt(q[AX.s.key])}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  }
+  const inWatch = S.watch.includes(r.t);
+  card.innerHTML = `
+    <div class="hd"><div><div class="tk">${r.t}</div><div class="nm">${esc(r.n)}</div>
+      <span class="sector-pill"><i style="background:${sectorColor(r.s)}"></i>${esc(r.s)} · ${peers.length} names</span>${r.u==='x'?' <span class="sector-pill">Top 100 ex-S&amp;P</span>':''}</div>
+      <button class="btn ghost close" type="button" id="cardClose" aria-label="Clear selection">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button></div>
+    <div class="kv"><div><small>Price</small><b>${fmtPx(r.px, r.cur)}</b></div><div><small>Market cap</small><b>${fmtCap(r.mc)}</b></div></div>
+    <table class="m"><thead><tr><th>Metric</th><th>Value</th><th>Sector med.</th><th>S&amp;P pctile</th></tr></thead><tbody>${rows}</tbody></table>
+    ${notes.map(n=>`<p class="flag">${n}</p>`).join('')}
+    ${cmp}
+    <div class="row" style="margin-top:14px">
+      <button class="btn" type="button" id="cardFly">Center view</button>
+      <button class="btn" type="button" id="cardWatch">${inWatch?'Remove from watchlist':'Add to watchlist'}</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Shift-click other bubbles to compare. Same-sector names stay lit.</p>`;
+  card.hidden = false;
+  $('cardClose').onclick = ()=>select(null);
+  $('cardFly').onclick = ()=>flyToTicker(r.t);
+  $('cardWatch').onclick = ()=> inWatch ? removeWatch(r.t) : addWatch(r.t);
+  card.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{ S.primary = b.dataset.focus; refreshMaterials(); renderCard(); flyToTicker(S.primary); });
+}
+
+/* ---------- sidebar ---------- */
+function renderMeta(){
+  const m = $('meta');
+  if(!S.loaded){ return; }
+  const d = new Date(S.asOf);
+  const when = isNaN(d) ? S.asOf : d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  m.innerHTML = `<b>${lastVis.vis.size}</b> plotted of ${uRows().length} ${({sp:'S&amp;P 500',x:'ex-S&amp;P',all:'total'})[S.uni]} · as of ${esc(when)}` + (lastVis.outside?`<br>${lastVis.outside} outside axis ranges`:'') + (lastVis.missing?`<br>${lastVis.missing} missing a metric`:'');
+}
+function renderSectors(){
+  const counts = {};
+  uRows().forEach(r=>counts[r.s]=(counts[r.s]||0)+1);
+  const names = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  $('sectors').innerHTML = names.map(n=>`<button type="button" class="sector" data-s="${esc(n)}" aria-pressed="${!S.hidden.has(n)}" title="${esc(n)}">
+    <span class="sw" style="background:${sectorColor(n)}"></span><span class="nm">${esc(n)}</span><span class="ct">${counts[n]}</span></button>`).join('');
+  $('sectors').querySelectorAll('.sector').forEach(b=>b.onclick=()=>{
+    const s = b.dataset.s; S.hidden.has(s) ? S.hidden.delete(s) : S.hidden.add(s);
+    b.setAttribute('aria-pressed', !S.hidden.has(s)); layout();
+  });
+}
+$('secAll').onclick = ()=>{ S.hidden.clear(); renderSectors(); layout(); };
+$('secNone').onclick = ()=>{ uRows().forEach(r=>S.hidden.add(r.s)); renderSectors(); layout(); };
+
+for(const a of ['x','y','z']){
+  const sel = $(a+'-m');
+  sel.innerHTML = Object.values(METRICS).map(M=>`<option value="${M.key}">${M.label}</option>`).join('');
+  sel.value = AX[a].key;
+  sel.addEventListener('change', ()=>{
+    AX[a] = METRICS[sel.value];
+    try{ localStorage.setItem('vs-axes', JSON.stringify({x:AX.x.key, y:AX.y.key, z:AX.z.key, s:AX.s.key})); }catch(e){}
+    if(!S.loaded) return;
+    computeDefaults(); S.ranges[a] = [...S.def[a]]; syncRangeInputs(); buildGrid(); layout(); renderCard();
+  });
+}
+{ const sel = $('s-m');
+  sel.innerHTML = Object.values(METRICS).map(M=>`<option value="${M.key}">${M.label}</option>`).join('');
+  sel.value = AX.s.key;
+  sel.addEventListener('change', ()=>{
+    AX.s = METRICS[sel.value];
+    try{ localStorage.setItem('vs-axes', JSON.stringify({x:AX.x.key, y:AX.y.key, z:AX.z.key, s:AX.s.key})); }catch(e){}
+    if(S.loaded){ layout(); renderCard(); }
+  });
+}
+function setUni(u, reset=true){
+  S.uni = u; try{ localStorage.setItem('vs-uni', u); }catch(e){}
+  document.querySelectorAll('.seg [data-u]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.u===u));
+  if(!S.loaded) return;
+  computeDefaults(); if(reset) for(const a of ['x','y','z']) S.ranges[a] = [...S.def[a]];
+  $('topN').max = Math.ceil(uRows().length/10)*10; if(S.topN===Infinity) $('topN').value = $('topN').max;
+  syncRangeInputs(); renderSectors(); buildGrid(); layout(); renderCard();
+}
+document.querySelectorAll('.seg [data-u]').forEach(b=>b.onclick=()=>setUni(b.dataset.u));
+setUni(S.uni);
+function syncRangeInputs(){
+  for(const a of ['x','y','z']){
+    const [mn,mx] = S.ext[a] || [-Infinity, Infinity], [lo,hi] = S.ranges[a];
+    const loEl = $(a+'-lo'), hiEl = $(a+'-hi');
+    loEl.value = +lo.toFixed(2); hiEl.value = +hi.toFixed(2);
+    if(isFinite(mn)){ loEl.min = hiEl.min = mn; loEl.max = hiEl.max = mx; }
+    const atLo = lo <= mn, atHi = hi >= mx;
+    loEl.classList.toggle('lim', atLo); hiEl.classList.toggle('lim', atHi);
+    loEl.title = atLo ? 'Data minimum' : ''; hiEl.title = atHi ? 'Data maximum' : '';
+    if(S.ext[a]) $(a+'-note').innerHTML = `Data range ${atLo?'<b>':''}${AX[a].fmt(mn)}${atLo?'</b>':''} to ${atHi?'<b>':''}${AX[a].fmt(mx)}${atHi?'</b>':''}`;
+  }
+}
+for(const a of ['x','y','z']) for(const end of ['lo','hi']){
+  $(a+'-'+end).addEventListener('change', ()=>{
+    const [mn,mx] = S.ext[a] || [-Infinity, Infinity];
+    const clamp = v => Math.min(mx, Math.max(mn, v));
+    const lo = clamp(parseFloat($(a+'-lo').value)), hi = clamp(parseFloat($(a+'-hi').value));
+    if(isFinite(lo) && isFinite(hi) && hi > lo){ S.ranges[a] = [lo,hi]; buildGrid(); layout(); renderCard(); }
+    syncRangeInputs();
+  });
+}
+$('resetRanges').onclick = ()=>{ for(const a of ['x','y','z']) S.ranges[a] = [...S.def[a]]; syncRangeInputs(); buildGrid(); layout(); renderCard(); };
+
+$('topN').addEventListener('input', e=>{
+  const v = +e.target.value, max = +e.target.max;
+  S.topN = v >= max ? Infinity : v;
+  $('topNv').textContent = v >= max ? 'All' : v;
+  layout();
+});
+$('minCap').addEventListener('change', e=>{ S.minCap = +e.target.value; layout(); });
+
+$('search').addEventListener('keydown', e=>{
+  if(e.key !== 'Enter') return;
+  e.preventDefault();
+  const q = e.target.value.trim().toUpperCase(); if(!q) return;
+  const r = S.byT.get(q) || S.rows.find(r=>r.n && r.n.toUpperCase().startsWith(q));
+  if(!r){ e.target.setCustomValidity('Not in this snapshot'); e.target.reportValidity(); setTimeout(()=>e.target.setCustomValidity(''),1500); return; }
+  if(S.hidden.has(r.s)){ S.hidden.delete(r.s); renderSectors(); }
+  if(!inUni(r)) setUni('all', false);
+  if(!lastVis.vis.has(r.t)){ S.topN = Infinity; S.minCap = 0; $('topN').value = $('topN').max; $('topNv').textContent='All'; $('minCap').value='0'; }
+  layout(); select(r.t, true); e.target.value=''; e.target.blur();
+});
+$('search').addEventListener('change', e=>{ const t = e.target.value.trim().toUpperCase(); if(S.byT.has(t)){ e.target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); } });
+
+/* watchlist (saved per browser) */
+function renderWatch(){
+  $('watch').innerHTML = S.watch.length ? S.watch.map(t=>`<span class="chip"><button type="button" class="go" data-go="${t}">${t}${S.byT.has(t)?'':' ·n/a'}</button><button type="button" data-rm="${t}" aria-label="Remove ${t}">
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button></span>`).join('')
+    : '<p class="hint">No tickers yet.</p>';
+  $('watch').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeWatch(b.dataset.rm));
+  $('watch').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ if(S.byT.has(b.dataset.go)){ $('search').value=b.dataset.go; $('search').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); } });
+  syncTags();
+}
+function saveWatch(list){
+  S.watch = list; renderWatch(); renderCard();
+  try{ localStorage.setItem('vs-watch', JSON.stringify(list)); }catch(e){}
+}
+function addWatch(t){ t = t.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,''); if(!t || S.watch.includes(t)) return; saveWatch([...S.watch, t]); }
+function removeWatch(t){ saveWatch(S.watch.filter(x=>x!==t)); }
+$('watchForm').addEventListener('submit', e=>{ e.preventDefault(); addWatch($('watchIn').value); $('watchIn').value=''; });
+
+/* HUD views */
+$('viewIso').onclick = ()=>setView('iso'); $('viewXY').onclick = ()=>setView('xy');
+$('viewXZ').onclick = ()=>setView('xz'); $('viewZY').onclick = ()=>setView('zy');
+
+/* responsive card placement */
+const mq = matchMedia('(max-width:760px)');
+function placeCard(){ (mq.matches ? $('cardSlotMobile') : $('cardSlotDesk')).appendChild($('card')); }
+mq.addEventListener('change', ()=>{ placeCard(); resize(); }); placeCard();
+
+/* ---------- data ---------- */
+function overlay(title, text){
+  if(!title){ $('overlay').hidden = true; return; }
+  $('overlay').hidden = false; $('ovT').textContent = title; $('ovP').textContent = text;
+}
+function applySnapshot(doc){
+  if(!doc || !Array.isArray(doc.rows) || !doc.rows.length){
+    S.loaded = false; buildGrid();
+    $('meta').textContent = 'No snapshot yet';
+    overlay('Waiting for the first daily pull', 'A scheduled job pulls the S&P 500 from Yahoo Finance each weekday morning. Bubbles appear here once it lands.');
+    return;
+  }
+  const first = !S.loaded;
+  S.rows = doc.rows.filter(r=>r && r.t); S.byT = new Map(S.rows.map(r=>[r.t,r]));
+  S.asOf = doc.asOf; S.failed = doc.failed||[]; S.loaded = true;
+  computeDefaults();
+  if(first) for(const a of ['x','y','z']) S.ranges[a] = [...S.def[a]];
+  syncRangeInputs();
+  $('topN').max = Math.ceil(uRows().length/10)*10; if(S.topN===Infinity) $('topN').value = $('topN').max;
+  $('tickers').innerHTML = S.rows.map(r=>`<option value="${r.t}">${esc(r.n)}</option>`).join('');
+  buildBubbles(); renderSectors(); buildGrid(); layout(); renderWatch(); renderCard();
+  overlay(null);
+}
+
+async function boot(){
+  try{ const w = JSON.parse(localStorage.getItem('vs-watch')||'[]'); if(Array.isArray(w)) S.watch = w; }catch(e){}
+  renderWatch();
+  try{
+    const res = await fetch('data/latest.json', {cache:'no-cache'});
+    if(res.status === 404){ applySnapshot(null); return; }
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    applySnapshot(await res.json());
+  }catch(err){
+    overlay('Snapshot failed to load', (err && err.message) || 'Reload to try again.'); $('meta').textContent='Offline';
+  }
+}
+
+/* ---------- loop ---------- */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w/Math.max(h,1); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+function frame(now){
+  if(flight){
+    const k = Math.min(1, (now-flight.t0)/flight.dur), e = ease(k);
+    controls.target.lerpVectors(flight.fromT, flight.toT, e);
+    camera.position.lerpVectors(flight.fromP, flight.toP, e);
+    if(k>=1) flight = null;
+  }
+  controls.update(); doHover();
+  renderer.render(scene, camera); updateLabels();
+  requestAnimationFrame(frame);
+}
+const mqDark = matchMedia('(prefers-color-scheme: dark)');
+mqDark.addEventListener('change', readTheme);
+new MutationObserver(readTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+readTheme(); resize(); setView('iso', false); requestAnimationFrame(frame);
+boot();
+})();
+</script>
+</body>
+</html>

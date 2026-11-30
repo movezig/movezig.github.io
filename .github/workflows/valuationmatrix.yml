@@ -1,0 +1,40 @@
+# Daily data pull for Valuation Space.
+# Fetches S&P 500 valuation metrics from Yahoo Finance and commits
+# valuationmatrix/data/latest.json, which redeploys GitHub Pages (user site, /valuationmatrix/).
+# Extra tickers (outside the S&P 500) go one per line in valuationmatrix/extra-tickers.txt.
+name: valuationmatrix-pull
+on:
+  schedule:
+    - cron: "52 13 * * 1-5" # ~5:52 AM PT (13:52 UTC), weekdays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: valuationmatrix-pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance pandas
+      - name: Pull snapshot
+        run: |
+          EXTRA=$(grep -v '^#' valuationmatrix/extra-tickers.txt 2>/dev/null | tr '\n' ' ' || true)
+          python3 scripts/valuationmatrix_ingest.py valuationmatrix/data/latest.json $EXTRA
+      - name: Commit if changed
+        run: |
+          git add valuationmatrix/data/latest.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: snapshot $(date -u +%FT%TZ)"
+          git pull --rebase origin main
+          git push

@@ -1,0 +1,1 @@
+# One ticker per line for names outside the S&P 500 to include in the daily pull.
