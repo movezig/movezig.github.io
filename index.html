@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>benphillips.xyz</title>
-<meta name="description" content="Live market-intelligence tools by Ben Phillips: Ceres and Valuation Matrix.">
+<meta name="description" content="Ben Phillips: IT consultant with an interest in personal finance and markets. Live apps: Ceres and Valuation Matrix.">
+<link rel="icon" href="/assets/ben.jpg">
 <style>
   :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
          font-family:ui-monospace,Menlo,Consolas,monospace; display:grid; place-items:center; padding:48px 20px; }
   main { width:100%; max-width:760px; }
-  header { margin-bottom:36px; }
+  header { margin-bottom:36px; display:flex; align-items:center; gap:20px; }
+  .avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; flex:none;
+            border:2px solid var(--line); box-shadow:0 0 0 3px var(--bg), 0 0 0 4px #2a3142; }
   h1 { font-size:22px; letter-spacing:3px; margin:0 0 8px; font-weight:600; }
-  header p { margin:0; color:var(--muted); font-size:13px; }
+  header p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+  @media (max-width:520px){ header { flex-direction:column; align-items:flex-start; } }
   .products { display:grid; gap:16px; }
   a.card { display:block; text-decoration:none; color:inherit; border:1px solid var(--line); border-radius:10px;
            padding:22px 24px; transition:border-color .15s, box-shadow .15s; }
@@ -29,8 +33,11 @@
 <body>
 <main>
   <header>
-    <h1>BENPHILLIPS.XYZ</h1>
-    <p>Live market-intelligence tools. Free, public, auto-updating.</p>
+    <img class="avatar" src="/assets/ben.jpg" alt="Ben Phillips" width="72" height="72">
+    <div>
+      <h1>BENPHILLIPS.XYZ</h1>
+      <p class="bio">Hi, I'm Ben Phillips. I'm an IT consultant by day, and I spend the rest of my time on personal finance and the markets. Here are a few apps I'm building.</p>
+    </div>
   </header>
 
   <section class="products" aria-label="Live products">
