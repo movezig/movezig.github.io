@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>benphillips.xyz</title>
-<meta name="description" content="Ben Phillips: ServiceNow Architect. Side quests: apps, personal finance, market analysis. Live apps: Ceres and Valuation Matrix.">
+<meta name="description" content="Ben Phillips: ServiceNow Architect. Side quests: apps, personal finance, market analysis. Live apps: Ceres, Valuation Matrix and Redshift.">
 <link rel="icon" href="/assets/ben.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Plus+Jakarta+Sans:wght@500&display=swap">
 <style>
-  :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; }
+  :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; --red:#ff5a4e; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
          font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; display:grid; place-items:center; padding:48px 20px; }
@@ -27,6 +27,8 @@
   .name { color:var(--accent); font-size:18px; letter-spacing:1px; font-weight:600; margin:0 0 4px; }
   .name.ceres { font-family:"Michroma",sans-serif; font-weight:400; letter-spacing:.06em; }
   .name.vm { font-family:"Plus Jakarta Sans",sans-serif; font-weight:500; letter-spacing:-.01em; font-size:20px; }
+  .name.redshift { display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:0; font-size:19px; }
+  .appicon { width:22px; height:22px; border-radius:5px; }
   .tag { color:var(--fg); font-size:13px; margin:0 0 12px; }
   .desc { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 14px; }
   .meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); }
@@ -58,6 +60,12 @@
       <p class="tag">The S&amp;P 500 in 3D</p>
       <p class="desc">An interactive 3D bubble chart of every S&amp;P 500 company: forward P/E × net margin × EPS growth, sized by market cap. Swap any axis among 15 metrics, filter by sector or size, and compare names against their sector medians.</p>
       <div class="meta"><span class="live">Live</span><span>Updates each weekday</span><span>Yahoo Finance data</span></div>
+    </a>
+    <a class="card" href="/redshift/" style="--accent:var(--red)">
+      <p class="name redshift"><img class="appicon" src="/redshift/app-icon.png" alt="" width="22" height="22">Redshift</p>
+      <p class="tag">Relieve eye strain on your Mac</p>
+      <p class="desc">A tiny native macOS menu-bar app that warms, dims and color-balances your display. It goes dimmer than the system minimum, saves profiles, and fades between daytime and evening settings on a schedule.</p>
+      <div class="meta"><span class="live">Beta</span><span>macOS 14+ · Apple Silicon</span><span>Free download</span></div>
     </a>
   </section>
 
