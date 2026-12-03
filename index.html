@@ -5,6 +5,9 @@
 <title>benphillips.xyz</title>
 <meta name="description" content="Ben Phillips: ServiceNow Architect. Side quests: apps, personal finance, market analysis. Live apps: Ceres and Valuation Matrix.">
 <link rel="icon" href="/assets/ben.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Plus+Jakarta+Sans:wght@500&display=swap">
 <style>
   :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; }
   * { box-sizing:border-box; }
@@ -22,6 +25,8 @@
            padding:22px 24px; transition:border-color .15s, box-shadow .15s; }
   a.card:hover, a.card:focus-visible { border-color:var(--accent); box-shadow:0 0 18px -6px var(--accent); outline:none; }
   .name { color:var(--accent); font-size:18px; letter-spacing:1px; font-weight:600; margin:0 0 4px; }
+  .name.ceres { font-family:"Michroma",sans-serif; font-weight:400; letter-spacing:.06em; }
+  .name.vm { font-family:"Plus Jakarta Sans",sans-serif; font-weight:500; letter-spacing:-.01em; font-size:20px; }
   .tag { color:var(--fg); font-size:13px; margin:0 0 12px; }
   .desc { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 14px; }
   .meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); }
@@ -42,14 +47,14 @@
 
   <section class="products" aria-label="Live products">
     <a class="card" href="/ceres/" style="--accent:var(--gold)">
-      <p class="name">⬡ CERES</p>
+      <p class="name ceres">⬡ CERES</p>
       <p class="tag">Smart-money flow intelligence</p>
       <p class="desc">Tracks public disclosures of insider trades, Form 144 pre-sale notices, activist stakes and congressional trading, aggregates them by ticker, and surfaces alerts, a flow heatmap and drill-downs by ticker, trader and sector.</p>
       <div class="meta"><span class="live">Live</span><span>Updates hourly</span><span>SEC EDGAR + congressional data</span></div>
     </a>
 
     <a class="card" href="/valuationmatrix/" style="--accent:var(--cyan)">
-      <p class="name">◎ VALUATION MATRIX</p>
+      <p class="name vm">◎ Valuation Matrix</p>
       <p class="tag">The S&amp;P 500 in 3D</p>
       <p class="desc">An interactive 3D bubble chart of every S&amp;P 500 company: forward P/E × net margin × EPS growth, sized by market cap. Swap any axis among 15 metrics, filter by sector or size, and compare names against their sector medians.</p>
       <div class="meta"><span class="live">Live</span><span>Updates each weekday</span><span>Yahoo Finance data</span></div>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Valuation Space</title>
+<title>Valuation Matrix</title>
 <meta name="description" content="3D bubble chart of S&amp;P 500 valuations: forward P/E, margins and growth, updated each weekday.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500&display=swap">
 <style>
 body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Layout: one-screen instrument. Control rail on the left, 3D stage fills the rest, selection card floats over the stage. Phone: stage on top, rail below. */
@@ -36,7 +36,7 @@ button,input,select{font:inherit;color:inherit}
 .app{height:100%;display:grid;grid-template-columns:340px minmax(0,1fr)}
 .rail{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;
   padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;gap:20px;min-width:0}
-.brand h1{font-family:var(--f-display);font-stretch:80%;font-weight:750;font-size:26px;letter-spacing:.005em;margin:0;line-height:1.05;text-wrap:balance}
+.brand h1{font-family:"Plus Jakarta Sans",var(--f-body);font-weight:500;font-size:24px;letter-spacing:-.01em;color:var(--accent);margin:0;line-height:1.05;text-wrap:balance}
 .brand .meta{margin-top:6px;color:var(--muted);font-size:12px;font-family:var(--f-mono)}
 .brand .meta b{color:var(--fg);font-weight:500}
 .sec{display:flex;flex-direction:column;gap:10px}
@@ -144,7 +144,7 @@ table.m td:first-child{font-family:var(--f-body)}
 <div class="app">
   <aside class="rail" aria-label="Controls">
     <div class="brand">
-      <h1>Valuation Space</h1>
+      <h1>◎ Valuation Matrix</h1>
       <div class="meta" id="meta">Loading snapshot…</div>
     </div>
 
