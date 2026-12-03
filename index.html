@@ -9,21 +9,21 @@
   :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
-         font-family:ui-monospace,Menlo,Consolas,monospace; display:grid; place-items:center; padding:48px 20px; }
+         font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; display:grid; place-items:center; padding:48px 20px; }
   main { width:100%; max-width:760px; }
   header { margin-bottom:36px; display:flex; align-items:center; gap:20px; }
   .avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; flex:none;
             border:2px solid var(--line); box-shadow:0 0 0 3px var(--bg), 0 0 0 4px #2a3142; }
-  h1 { font-size:22px; letter-spacing:3px; margin:0 0 8px; font-weight:600; }
-  header p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+  h1 { font-size:22px; letter-spacing:1.5px; margin:0 0 8px; font-weight:600; }
+  header p { margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
   @media (max-width:520px){ header { flex-direction:column; align-items:flex-start; } }
   .products { display:grid; gap:16px; }
   a.card { display:block; text-decoration:none; color:inherit; border:1px solid var(--line); border-radius:10px;
            padding:22px 24px; transition:border-color .15s, box-shadow .15s; }
   a.card:hover, a.card:focus-visible { border-color:var(--accent); box-shadow:0 0 18px -6px var(--accent); outline:none; }
-  .name { color:var(--accent); font-size:18px; letter-spacing:2px; margin:0 0 4px; }
+  .name { color:var(--accent); font-size:18px; letter-spacing:1px; font-weight:600; margin:0 0 4px; }
   .tag { color:var(--fg); font-size:13px; margin:0 0 12px; }
-  .desc { color:var(--muted); font-size:13px; line-height:1.6; margin:0 0 14px; }
+  .desc { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 14px; }
   .meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); }
   .meta span { border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
   .live::before { content:"● "; color:#4ade80; }
