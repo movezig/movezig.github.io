@@ -3,12 +3,53 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>benphillips.xyz</title>
+<meta name="description" content="Live market-intelligence tools by Ben Phillips: Ceres and Valuation Matrix.">
 <style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b0e14; color:#d7dce6;
-         font-family:ui-monospace,Menlo,Consolas,monospace; }
-  a { color:#d4a94f; text-decoration:none; font-size:20px; letter-spacing:2px; }
-  a:hover { text-shadow:0 0 10px #d4a94f; }
+  :root { --bg:#0b0e14; --fg:#d7dce6; --muted:#7f8899; --line:#1d2330; --gold:#d4a94f; --cyan:#00d1ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
+         font-family:ui-monospace,Menlo,Consolas,monospace; display:grid; place-items:center; padding:48px 20px; }
+  main { width:100%; max-width:760px; }
+  header { margin-bottom:36px; }
+  h1 { font-size:22px; letter-spacing:3px; margin:0 0 8px; font-weight:600; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  .products { display:grid; gap:16px; }
+  a.card { display:block; text-decoration:none; color:inherit; border:1px solid var(--line); border-radius:10px;
+           padding:22px 24px; transition:border-color .15s, box-shadow .15s; }
+  a.card:hover, a.card:focus-visible { border-color:var(--accent); box-shadow:0 0 18px -6px var(--accent); outline:none; }
+  .name { color:var(--accent); font-size:18px; letter-spacing:2px; margin:0 0 4px; }
+  .tag { color:var(--fg); font-size:13px; margin:0 0 12px; }
+  .desc { color:var(--muted); font-size:13px; line-height:1.6; margin:0 0 14px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); }
+  .meta span { border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+  .live::before { content:"● "; color:#4ade80; }
+  footer { margin-top:36px; color:var(--muted); font-size:11px; line-height:1.6; }
 </style>
 </head>
-<body><a href="/ceres/">⬡ CERES — smart-money flow intelligence</a></body>
+<body>
+<main>
+  <header>
+    <h1>BENPHILLIPS.XYZ</h1>
+    <p>Live market-intelligence tools. Free, public, auto-updating.</p>
+  </header>
+
+  <section class="products" aria-label="Live products">
+    <a class="card" href="/ceres/" style="--accent:var(--gold)">
+      <p class="name">⬡ CERES</p>
+      <p class="tag">Smart-money flow intelligence</p>
+      <p class="desc">Tracks public disclosures of insider trades, Form 144 pre-sale notices, activist stakes and congressional trading, aggregates them by ticker, and surfaces alerts, a flow heatmap and drill-downs by ticker, trader and sector.</p>
+      <div class="meta"><span class="live">Live</span><span>Updates hourly</span><span>SEC EDGAR + congressional data</span></div>
+    </a>
+
+    <a class="card" href="/valuationmatrix/" style="--accent:var(--cyan)">
+      <p class="name">◎ VALUATION MATRIX</p>
+      <p class="tag">The S&amp;P 500 in 3D</p>
+      <p class="desc">An interactive 3D bubble chart of every S&amp;P 500 company: forward P/E × net margin × EPS growth, sized by market cap. Swap any axis among 15 metrics, filter by sector or size, and compare names against their sector medians.</p>
+      <div class="meta"><span class="live">Live</span><span>Updates each weekday</span><span>Yahoo Finance data</span></div>
+    </a>
+  </section>
+
+  <footer>Data from public sources; may be delayed or incomplete. Not investment advice.</footer>
+</main>
+</body>
 </html>
