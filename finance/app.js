@@ -11,7 +11,7 @@
   // Kept per tab, so closing the tab signs you out.
   try { session = JSON.parse(sessionStorage.getItem(STORE)); } catch (e) {}
   function save(s) {
-    session = s && { access: s.access_token, refresh: s.refresh_token, exp: Date.now() + (s.expires_in - 60) * 1000 };
+    session = s && { access: s.access_token, refresh: s.refresh_token, exp: Date.now() + (s.expires_in - 60) * 1000, email: (s.user && s.user.email) || (session && session.email) };
     if (session) sessionStorage.setItem(STORE, JSON.stringify(session)); else sessionStorage.removeItem(STORE);
   }
   function call(path, opts) {
@@ -19,7 +19,7 @@
     var h = { apikey: KEY };
     if (opts.body) h['Content-Type'] = 'application/json';
     if (opts.token) h.Authorization = 'Bearer ' + opts.token;
-    return fetch(API + path, { method: opts.body ? 'POST' : (opts.method || 'GET'), headers: h, cache: 'no-store', body: opts.body && JSON.stringify(opts.body) })
+    return fetch(API + path, { method: opts.method || (opts.body ? 'POST' : 'GET'), headers: h, cache: 'no-store', body: opts.body && JSON.stringify(opts.body) })
       .then(function (r) {
         return r.text().then(function (t) {
           var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
@@ -45,7 +45,8 @@
 
   /* ---------- screens ---------- */
   function showAuth(message) {
-    $('view').textContent = ''; $('plan').textContent = '';
+    $('view').textContent = ''; $('plan').textContent = ''; $('family').textContent = '';
+    closeProfile(); showUser('');
     $('nav').hidden = $('app').hidden = $('notice').hidden = true;
     $('auth').hidden = false;
     $('auth-title').textContent = invite ? 'Set your password' : 'Sign in';
@@ -70,7 +71,8 @@
         if (r.status === 401) { save(null); return showAuth('Your session ended. Sign in again.'); }
         if (!r.ok) throw new Error('unavailable');
         var docs = {}; r.body.forEach(function (d) { docs[d.key] = d.data; });
-        $('nav').hidden = false;
+        $('nav').hidden = false; $('family').textContent = (docs.view && docs.view.family) || '';
+        whoAmI();
         if (!docs.view || !docs.plan) return notice('This account cannot see the dashboard.');
         renderView(docs.view); renderPlan(docs.plan);
         $('notice').hidden = $('auth').hidden = true; $('app').hidden = false;
@@ -106,6 +108,59 @@
     var t = session && session.access;
     save(null); showAuth();
     if (t) call('/auth/v1/logout?scope=local', { body: {}, token: t }).catch(function () {});
+  });
+
+  /* ---------- profile ---------- */
+  var modal = null;
+  function showUser(id) {
+    document.querySelectorAll('.user-id').forEach(function (n) { n.textContent = id; });
+    document.querySelector('.user-id-field').value = id;
+  }
+  function whoAmI() {
+    if (session.email) return showUser(session.email);
+    call('/auth/v1/user', { token: session.access }).then(function (r) {
+      if (!r.ok || !session) return;
+      session.email = r.body.email; sessionStorage.setItem(STORE, JSON.stringify(session)); showUser(session.email);
+    }).catch(function () {});
+  }
+  function resetProfile() {
+    $('pw-form').reset(); $('pw-fields').hidden = true; $('pw-show').hidden = false;
+    $('pw-error').textContent = $('pw-done').textContent = '';
+    document.querySelector('.user-id-field').value = (session && session.email) || '';
+  }
+  function closeProfile() { resetProfile(); if (modal) modal.hide(); }
+  $('profile-open').addEventListener('click', function () {
+    resetProfile();
+    bootstrap.Dropdown.getOrCreateInstance(document.querySelector('.gear')).hide();
+    modal = bootstrap.Modal.getOrCreateInstance($('profile')); modal.show();
+  });
+  $('profile').addEventListener('hidden.bs.modal', resetProfile);
+  $('pw-show').addEventListener('click', function () {
+    $('pw-show').hidden = true; $('pw-fields').hidden = false; $('pw-done').textContent = ''; $('pw-old').focus();
+  });
+  $('pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('pw-fields').hidden || !session || !session.email) return;
+    var old = $('pw-old').value, pw = $('pw-new').value, err = $('pw-error'), btn = $('pw-save');
+    err.textContent = '';
+    if (!old) { err.textContent = 'Enter your current password.'; return; }
+    if (pw.length < 12) { err.textContent = 'Use at least 12 characters.'; return; }
+    if (new TextEncoder().encode(pw).length > 72) { err.textContent = 'Use 72 characters or fewer.'; return; }
+    if (pw !== $('pw-again').value) { err.textContent = 'The two new passwords do not match.'; return; }
+    if (pw === old) { err.textContent = 'Choose a password you are not using now.'; return; }
+    btn.disabled = true;
+    // Signing in again proves the current password before anything changes.
+    call('/auth/v1/token?grant_type=password', { body: { email: session.email, password: old } }).then(function (r) {
+      if (r.status === 429) throw new Error('Too many tries. Wait a minute and try again.');
+      if (r.status >= 500) throw new Error('Could not save right now. Try again soon.');
+      if (!r.ok) throw new Error('That is not your current password.');
+      save(r.body);
+      return call('/auth/v1/user', { method: 'PUT', body: { password: pw }, token: session.access });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('That password was not accepted. Try another.');
+      resetProfile(); $('pw-done').textContent = 'Your password is changed.';
+    }).catch(function (x) { err.textContent = x instanceof TypeError ? 'No connection. Try again.' : x.message; })
+      .then(function () { btn.disabled = false; });
   });
 
   var dark = $('dark'), root = document.documentElement;
