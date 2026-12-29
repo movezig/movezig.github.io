@@ -10,9 +10,10 @@
 }
 body { background:var(--page); font-size:.875rem; font-variant-numeric:tabular-nums; }
 [hidden] { display:none !important; }
-.top { background:var(--panel); }
-.brand { font-weight:600; font-size:1rem; white-space:nowrap; }
-.family { color:var(--bs-secondary-color); margin-left:.5rem; padding-left:.5rem; border-left:1px solid var(--bs-border-color); white-space:nowrap; line-height:1.2; }
+.top { background:var(--panel); border-bottom:0; }
+.family { font-weight:600; font-size:.95rem; white-space:nowrap; }
+.logo { height:26px; width:auto; aspect-ratio:212/32; flex:none; }
+.logo-lg { height:38px; }
 .nav-tabs { --bs-nav-tabs-link-active-bg:var(--page); padding-left:.25rem; }
 .nav-tabs .nav-link { padding:.25rem .9rem; font-size:.875rem; color:var(--bs-secondary-color); }
 .nav-tabs .nav-link.active { font-weight:600; color:var(--bs-body-color); }
@@ -79,19 +80,40 @@ table.t { width:100%; }
   --page:#e8eef0; --panel:#faf8f3;
   --bs-body-bg:#faf8f3; --bs-body-color:#2a3342; --bs-secondary-color:#596273; --bs-border-color:#dedfda;
   --bs-primary:#3b6fc4; --bs-danger-rgb:176,48,52;
-  --muted-bar:#a3abb8;
+  --muted-bar:#a3abb8; --logo:#2f6f8f;
   --t1:#dfe9f7; --t2:#dcefe6; --t3:#e8e3f5; --t4:#f8e7da; --t5:#f5edd0;
 }
 [data-bs-theme=light] body { background:linear-gradient(170deg, #e6eef6 0%, #e9f0ec 50%, #f1ece6 100%); min-height:100vh; }
 html[data-bs-theme=light] { background:#f1ece6; }
 [data-bs-theme=light] .top { background:#f1f3f4; }
 [data-bs-theme=light] .card { --bs-card-border-color:#d9dcd9; }
-[data-bs-theme=light] .card > .hd { background:var(--tint); border-radius:.45rem .45rem 0 0; }
-[data-bs-theme=light] .cols > :nth-child(5n+1), [data-bs-theme=light] .tile:nth-child(1) { --tint:var(--t1); }
-[data-bs-theme=light] .cols > :nth-child(5n+2), [data-bs-theme=light] .tile:nth-child(2) { --tint:var(--t2); }
-[data-bs-theme=light] .cols > :nth-child(5n+3), [data-bs-theme=light] .tile:nth-child(3) { --tint:var(--t3); }
-[data-bs-theme=light] .cols > :nth-child(5n+4), [data-bs-theme=light] .tile:nth-child(4) { --tint:var(--t4); }
-[data-bs-theme=light] .cols > :nth-child(5n+5) { --tint:var(--t5); }
-[data-bs-theme=light] .tile { background:var(--tint); }
 [data-bs-theme=light] .btn-primary { --bs-btn-bg:#3b6fc4; --bs-btn-border-color:#3b6fc4; --bs-btn-hover-bg:#325fab; --bs-btn-hover-border-color:#325fab; }
 [data-bs-theme=light] .form-control { background:#fdfcf9; }
+
+/* Night view: slate layers from dark to light, with lighter tinted headers and accents. */
+[data-bs-theme=dark] {
+  --page:#12151b; --panel:#1c2129;
+  --bs-body-bg:#232933; --bs-body-color:#e3e7ee; --bs-secondary-color:#b0b9c8; --bs-border-color:#323a47;
+  --bs-primary:#5b93e6; --muted-bar:#7d8799; --logo:#6db3d6; --bs-danger-rgb:240,138,138;
+  --t1:#2c405e; --t2:#26483f; --t3:#3d3860; --t4:#54402f; --t5:#4a4429;
+}
+[data-bs-theme=dark] body { background:linear-gradient(170deg, #131a26 0%, #14191d 50%, #1b1920 100%); min-height:100vh; }
+html[data-bs-theme=dark] { background:#1b1920; }
+[data-bs-theme=dark] .top { background:#1a2029; }
+[data-bs-theme=dark] .card { --bs-card-border-color:#323a47; }
+[data-bs-theme=dark] .hero, [data-bs-theme=dark] .hd .total { color:#b9d5fb; }
+[data-bs-theme=dark] .step .when { color:#93c0f5; }
+[data-bs-theme=dark] .t tr.sum td { background:#25342f; color:#b5e6d3; }
+[data-bs-theme=dark] .ft { background:#20262f; border-radius:0 0 .45rem .45rem; }
+[data-bs-theme=dark] .btn-primary { --bs-btn-bg:#3b6fc4; --bs-btn-border-color:#3b6fc4; }
+[data-bs-theme=dark] .btn-outline-secondary { --bs-btn-color:#c3cbd8; --bs-btn-border-color:#566173; }
+[data-bs-theme=dark] .form-control { background:#181d25; }
+
+/* Section tints, both themes. */
+.cols > :nth-child(5n+1), .tile:nth-child(1) { --tint:var(--t1); }
+.cols > :nth-child(5n+2), .tile:nth-child(2) { --tint:var(--t2); }
+.cols > :nth-child(5n+3), .tile:nth-child(3) { --tint:var(--t3); }
+.cols > :nth-child(5n+4), .tile:nth-child(4) { --tint:var(--t4); }
+.cols > :nth-child(5n+5) { --tint:var(--t5); }
+.card > .hd { background:var(--tint); border-radius:.45rem .45rem 0 0; }
+.card.tile { background:var(--tint); }
