@@ -1,5 +1,5 @@
 # Calls a harmless database function twice a week so the free Supabase project
-# behind /finance/ is not paused for inactivity. The key is public by design.
+# behind /windrock/ is not paused for inactivity. The key is public by design.
 name: finance-keepalive
 on:
   schedule:
