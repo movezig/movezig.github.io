@@ -1,0 +1,68 @@
+:root {
+  --page:#f4f5f7; --panel:#fff;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --muted-bar:#a9b0ba;
+}
+[data-bs-theme=dark] {
+  --page:#111214; --panel:#191919;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  --muted-bar:#6b727d;
+}
+body { background:var(--page); font-size:.875rem; font-variant-numeric:tabular-nums; }
+[hidden] { display:none !important; }
+.navbar { background:var(--panel); }
+.nav-sm .nav-link { padding:.2rem .7rem; font-size:.85rem; }
+.gear { padding:.3rem .45rem; line-height:1; }
+.card { background:var(--panel); border-radius:.5rem; }
+.auth { max-width:340px; margin:12vh auto 0; }
+.tab-pane:focus { outline:none; }
+
+/* Two balanced columns on desktop, one on phones. */
+.cols { columns:2; column-gap:.5rem; }
+.cols > .card { break-inside:avoid; margin-bottom:.5rem; }
+@media (max-width:767.98px) { .cols { columns:1; } }
+.card > .hd { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; padding:.45rem .65rem; border-bottom:1px solid var(--bs-border-color); }
+.hd h2 { font-size:.875rem; font-weight:600; margin:0; }
+.hd .total { font-weight:600; }
+.bd { padding:.5rem .65rem; }
+.ft { padding:.35rem .65rem; font-size:.75rem; color:var(--bs-secondary-color); border-top:1px solid var(--bs-border-color); }
+.sub { display:block; font-size:.75rem; color:var(--bs-secondary-color); line-height:1.25; }
+table.t { width:100%; }
+.t th { font-size:.7rem; font-weight:500; color:var(--bs-secondary-color); padding:.3rem .65rem .1rem; }
+.t td { padding:.35rem .65rem; border-top:1px solid var(--bs-border-color); vertical-align:top; }
+.t tbody:first-child tr:first-child td, .t thead + tbody tr:first-child td { border-top:0; }
+.t .n { text-align:right; white-space:nowrap; padding-left:.25rem; }
+.t tr.sum td { font-weight:600; }
+.hero { font-size:1.75rem; font-weight:600; line-height:1.1; }
+.sw { display:inline-block; width:.65rem; height:.65rem; border-radius:2px; margin-right:.4rem; }
+
+.mix { display:flex; align-items:center; gap:.75rem; }
+.mix svg { flex:0 0 132px; width:132px; height:132px; }
+.mix svg path { stroke:var(--panel); stroke-width:2; }
+.mix svg text { fill:var(--bs-body-color); text-anchor:middle; font-weight:600; font-size:15px; }
+.mix table { flex:1; }
+.mix td { padding:.15rem 0; }
+.mix td.n { text-align:right; padding-left:.5rem; white-space:nowrap; }
+.mix td.first { width:99%; }
+
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; margin-bottom:.5rem; }
+.tile { padding:.45rem .65rem; }
+.tile b { display:block; font-size:1.15rem; line-height:1.2; }
+@media (max-width:767.98px) { .tiles { grid-template-columns:repeat(2,1fr); } }
+
+.step { padding:.45rem .65rem; border-top:1px solid var(--bs-border-color); }
+.step:first-child { border-top:0; }
+.step .when { font-size:.7rem; color:var(--bs-secondary-color); font-weight:600; }
+.step .row1 { display:flex; justify-content:space-between; gap:.5rem; font-weight:600; }
+.step .line { display:grid; grid-template-columns:1fr 34% 4.6rem; gap:.5rem; align-items:center; padding-top:.15rem; }
+.step .line .n { text-align:right; }
+.bar { height:8px; border-radius:0 4px 4px 0; background:var(--s1); min-width:2px; }
+
+.key { display:flex; gap:.9rem; font-size:.75rem; margin-bottom:.3rem; }
+.sc { display:grid; grid-template-columns:8.2rem 1fr; gap:.4rem; align-items:center; padding:.2rem 0; }
+.sc .plot { position:relative; height:26px; }
+.sc .zero { position:absolute; top:0; bottom:0; width:1px; background:var(--bs-secondary-color); opacity:.6; }
+.sc .b { position:absolute; height:11px; }
+.sc .v { position:absolute; font-size:.68rem; line-height:11px; white-space:nowrap; padding:0 .2rem; }
+#tip { position:fixed; z-index:2000; pointer-events:none; background:var(--bs-body-color); color:var(--bs-body-bg); font-size:.75rem; padding:.2rem .45rem; border-radius:.25rem; }
+@media (max-width:420px) { .mix { gap:.5rem; } .mix svg { flex-basis:104px; width:104px; height:104px; } .sc { grid-template-columns:7.4rem 1fr; } }

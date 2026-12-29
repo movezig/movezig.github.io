@@ -1,0 +1,18 @@
+# Calls a harmless database function twice a week so the free Supabase project
+# behind /finance/ is not paused for inactivity. The key is public by design.
+name: finance-keepalive
+on:
+  schedule:
+    - cron: "17 15 * * 2,5"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl --fail --silent --show-error --retry 3 -X POST \
+            -H "apikey: sb_publishable_Odm7ReQBqXRU3-bKWR8IZA_GxERMT8b" \
+            -H "Content-Type: application/json" -d '{}' \
+            https://zttkzocdfdywvifculou.supabase.co/rest/v1/rpc/ping
