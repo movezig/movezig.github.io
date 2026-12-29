@@ -66,3 +66,26 @@ table.t { width:100%; }
 .sc .v { position:absolute; font-size:.68rem; line-height:11px; white-space:nowrap; padding:0 .2rem; }
 #tip { position:fixed; z-index:2000; pointer-events:none; background:var(--bs-body-color); color:var(--bs-body-bg); font-size:.75rem; padding:.2rem .45rem; border-radius:.25rem; }
 @media (max-width:420px) { .mix { gap:.5rem; } .mix svg { flex-basis:104px; width:104px; height:104px; } .sc { grid-template-columns:7.4rem 1fr; } }
+
+/* Day view: warm off-white panels on a soft blue-green page, with a gentle tint per section. */
+[data-bs-theme=light] {
+  --page:#e8eef0; --panel:#faf8f3;
+  --bs-body-bg:#faf8f3; --bs-body-color:#2a3342; --bs-secondary-color:#596273; --bs-border-color:#dedfda;
+  --bs-primary:#3b6fc4; --bs-danger-rgb:176,48,52;
+  --muted-bar:#a3abb8;
+  --t1:#dfe9f7; --t2:#dcefe6; --t3:#e8e3f5; --t4:#f8e7da; --t5:#f5edd0;
+}
+[data-bs-theme=light] body { background:linear-gradient(170deg, #e6eef6 0%, #e9f0ec 50%, #f1ece6 100%); min-height:100vh; }
+html[data-bs-theme=light] { background:#f1ece6; }
+[data-bs-theme=light] .navbar { background:#f1f3f4; }
+[data-bs-theme=light] .card { --bs-card-border-color:#d9dcd9; }
+[data-bs-theme=light] .card > .hd { background:var(--tint); border-radius:.45rem .45rem 0 0; }
+[data-bs-theme=light] .cols > :nth-child(5n+1), [data-bs-theme=light] .tile:nth-child(1) { --tint:var(--t1); }
+[data-bs-theme=light] .cols > :nth-child(5n+2), [data-bs-theme=light] .tile:nth-child(2) { --tint:var(--t2); }
+[data-bs-theme=light] .cols > :nth-child(5n+3), [data-bs-theme=light] .tile:nth-child(3) { --tint:var(--t3); }
+[data-bs-theme=light] .cols > :nth-child(5n+4), [data-bs-theme=light] .tile:nth-child(4) { --tint:var(--t4); }
+[data-bs-theme=light] .cols > :nth-child(5n+5) { --tint:var(--t5); }
+[data-bs-theme=light] .tile { background:var(--tint); }
+[data-bs-theme=light] .nav-pills { --bs-nav-pills-link-active-bg:#3b6fc4; --bs-nav-link-color:#3563b0; }
+[data-bs-theme=light] .btn-primary { --bs-btn-bg:#3b6fc4; --bs-btn-border-color:#3b6fc4; --bs-btn-hover-bg:#325fab; --bs-btn-hover-border-color:#325fab; }
+[data-bs-theme=light] .form-control { background:#fdfcf9; }
