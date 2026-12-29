@@ -12,7 +12,7 @@ body { background:var(--page); font-size:.875rem; font-variant-numeric:tabular-n
 [hidden] { display:none !important; }
 .top { background:var(--panel); border-bottom:0; }
 .family { font-weight:600; font-size:.95rem; white-space:nowrap; }
-.logo { height:26px; width:auto; aspect-ratio:212/32; flex:none; }
+.logo { height:26px; width:auto; aspect-ratio:200.04/32; flex:none; }
 .logo-lg { height:38px; }
 .nav-tabs { --bs-nav-tabs-link-active-bg:var(--page); padding-left:.25rem; }
 .nav-tabs .nav-link { padding:.25rem .9rem; font-size:.875rem; color:var(--bs-secondary-color); }
